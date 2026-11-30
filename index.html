@@ -851,15 +851,15 @@
     // =========================================================================
     // 1. إعدادات الربط السحابي (Supabase) — الصق مفتاحيك هنا من ملفك السابق
     // =========================================================================
-     const SUPABASE_URL = 'https://zppfhtdvootdzhwfsdws.supabase.co';
+  const SUPABASE_URL = 'https://zppfhtdvootdzhwfsdws.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_da_EfRKINaQJ9mXfw6Qr8A_dNPZK1Kt';
     const STORAGE_BUCKET = 'portfolio-assets';
 
     const isCloudConfigured = (
       SUPABASE_URL &&
       SUPABASE_ANON_KEY &&
-      SUPABASE_URL !== 'https://zppfhtdvootdzhwfsdws.supabase.co'' &&
-      SUPABASE_ANON_KEY !== 'sb_publishable_da_EfRKINaQJ9mXfw6Qr8A_dNPZK1Kt'
+      SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
+      SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY'
     );
 
     const supabaseClient = isCloudConfigured
