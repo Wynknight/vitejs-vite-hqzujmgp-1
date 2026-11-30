@@ -79,17 +79,25 @@
     /* Edit Mode Indicators */
     body.edit-mode [contenteditable="true"] {
       position: relative;
-      border: 1px dashed rgba(var(--accent-rgb), 0.45);
+      border: 1px dashed rgba(var(--accent-rgb), 0.5);
       border-radius: 6px;
       padding: 2px 6px;
       transition: all 0.2s ease;
       cursor: text;
+      display: inline-block;
+      min-width: 24px;
+    }
+    body.edit-mode [contenteditable="true"].block-editable {
+      display: block;
     }
     body.edit-mode [contenteditable="true"]:hover,
     body.edit-mode [contenteditable="true"]:focus {
       border-color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.07);
+      background: rgba(var(--accent-rgb), 0.08);
       box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+    }
+    body.edit-mode #brandTextWrap {
+      overflow: visible;
     }
 
     body:not(.edit-mode) .edit-only { display: none !important; }
@@ -144,7 +152,7 @@
 
 <body class="antialiased">
 
-  <!-- ================= LUXURY PRELOADER (PREVENTS DUMMY CONTENT FLASH) ================= -->
+  <!-- ================= LUXURY PRELOADER ================= -->
   <div id="appPreloader" class="fixed inset-0 z-[100] bg-[#070707] flex flex-col items-center justify-center gap-4">
     <div class="w-12 h-12 rounded-2xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent animate-pulse">
       <i data-lucide="sparkles" class="w-6 h-6"></i>
@@ -172,18 +180,15 @@
 
     <div class="h-5 w-px bg-white/10 mx-1"></div>
 
-    <!-- Preset Text Colors -->
     <button type="button" id="toolbarAccentSwatch" onmousedown="event.preventDefault()" onclick="applyTextColor(state.settings.accentColor)" class="w-6 h-6 rounded-full border border-white/30 transition hover:scale-110" style="background: var(--accent);" title="لون الهوية"></button>
     <button type="button" onmousedown="event.preventDefault()" onclick="applyTextColor('#ffffff')" class="w-6 h-6 rounded-full bg-white border border-white/30 transition hover:scale-110" title="أبيض نقي"></button>
     <button type="button" onmousedown="event.preventDefault()" onclick="applyTextColor('#a1a1aa')" class="w-6 h-6 rounded-full bg-zinc-400 border border-white/30 transition hover:scale-110" title="رمادي هادئ"></button>
 
-    <!-- Custom Color Picker -->
     <label class="relative flex items-center justify-center w-7 h-7 rounded-lg hover:bg-white/10 cursor-pointer" title="لون مخصص" onmousedown="saveSelection()">
       <i data-lucide="palette" class="w-4 h-4 text-accent"></i>
       <input type="color" oninput="restoreSelectionAndColor(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
     </label>
 
-    <!-- Remove Format -->
     <button type="button" onmousedown="event.preventDefault()" onclick="formatDoc('removeFormat')" class="p-2 rounded-lg hover:bg-red-500/20 text-zinc-300 hover:text-red-400 transition mr-0.5" title="إزالة التنسيق">
       <i data-lucide="eraser" class="w-4 h-4"></i>
     </button>
@@ -191,35 +196,44 @@
 
   <!-- ================= TOP NAVIGATION ================= -->
   <header class="sticky top-0 z-40 glass-panel border-b border-white/5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
-      <!-- Brand Identity -->
-      <a href="#heroSection" class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent shrink-0 shadow-inner">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 min-h-[80px] py-2 flex items-center justify-between gap-4">
+      <!-- Brand Identity (NOT wrapped in <a> so inline editing works natively!) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="brandLogoIcon" type="button" onclick="handleLogoSecretTap()" aria-label="الرئيسية"
+                class="w-10 h-10 rounded-xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent shrink-0 shadow-inner cursor-pointer select-none">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </button>
+        <div id="brandTextWrap" class="min-w-0 truncate">
+          <div id="navBrandName" data-field="brandName" class="block-editable text-base sm:text-xl font-extrabold tracking-tight text-white leading-snug">استوديو نُخبة الهوية</div>
+          <div id="navBrandSub" data-field="brandTagline" class="block-editable text-[11px] text-zinc-400 leading-snug">تصميم الهويات البصرية الفاخرة</div>
         </div>
-        <div class="truncate">
-          <span id="navBrandName" data-field="brandName" class="text-base sm:text-xl font-extrabold tracking-tight text-white block truncate">استوديو نُخبة الهوية</span>
-          <span id="navBrandSub" data-field="brandTagline" class="text-[11px] text-zinc-400 block truncate">تصميم الهويات البصرية الفاخرة</span>
-        </div>
-      </a>
+      </div>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
-        <a href="#heroSection" class="hover:text-accent transition">الرئيسية</a>
-        <a href="#portfolioSection" class="hover:text-accent transition">معرض الأعمال</a>
-        <a href="#aboutSection" class="hover:text-accent transition">عن المصممة</a>
-        <a href="#contactSection" class="hover:text-accent transition">تواصل معنا</a>
+      <!-- Desktop Navigation (All Editable Inline!) -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
+        <a data-edit-link href="#heroSection" class="hover:text-accent transition">
+          <span id="navHero" data-field="navHero">الرئيسية</span>
+        </a>
+        <a data-edit-link href="#portfolioSection" class="hover:text-accent transition">
+          <span id="navPortfolio" data-field="navPortfolio">معرض الأعمال</span>
+        </a>
+        <a data-edit-link href="#aboutSection" class="hover:text-accent transition">
+          <span id="navAbout" data-field="navAbout">عن المصممة</span>
+        </a>
+        <a data-edit-link href="#contactSection" class="hover:text-accent transition">
+          <span id="navContact" data-field="navContact">تواصل معنا</span>
+        </a>
       </nav>
 
       <!-- Header Actions -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 shrink-0">
         <button id="openSettingsBtn" onclick="toggleSettingsDrawer(true)" class="edit-only flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-accent"></i>
           <span class="hidden sm:inline">إعدادات الموقع</span>
         </button>
 
-        <a href="#contactSection" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-accent text-black font-bold text-xs sm:text-sm hover:opacity-90 transition shadow-lg">
-          ابدأ مشروعك
+        <a data-edit-link href="#contactSection" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-accent text-black font-bold text-xs sm:text-sm hover:opacity-90 transition shadow-lg">
+          <span id="navCta" data-field="navCta">ابدأ مشروعك</span>
         </a>
 
         <!-- Mobile Menu Button -->
@@ -241,21 +255,21 @@
         </button>
       </div>
       <nav class="flex flex-col gap-3 text-base font-bold text-zinc-200">
-        <a href="#heroSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">الرئيسية</a>
-        <a href="#portfolioSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">معرض الأعمال</a>
-        <a href="#aboutSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">عن المصممة</a>
-        <a href="#contactSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">تواصل معنا</a>
+        <a id="mobileNavHero" href="#heroSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">الرئيسية</a>
+        <a id="mobileNavPortfolio" href="#portfolioSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">معرض الأعمال</a>
+        <a id="mobileNavAbout" href="#aboutSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">عن المصممة</a>
+        <a id="mobileNavContact" href="#contactSection" onclick="toggleMobileMenu(false)" class="px-4 py-3 rounded-xl hover:bg-white/5 hover:text-accent transition">تواصل معنا</a>
       </nav>
     </div>
-    <a href="#contactSection" onclick="toggleMobileMenu(false)" class="w-full py-3.5 rounded-xl bg-accent text-black font-extrabold text-sm text-center shadow-lg">
-      ابدأ مشروعك الآن
+    <a id="mobileNavCta" href="#contactSection" onclick="toggleMobileMenu(false)" class="w-full py-3.5 rounded-xl bg-accent text-black font-extrabold text-sm text-center shadow-lg">
+      ابدأ مشروعك
     </a>
   </div>
 
   <!-- ================= EDIT MODE CONTROL & SYNC BAR ================= -->
-  <div class="edit-only sticky top-20 z-30 bg-[#121216]/95 backdrop-blur-md border-b border-white/10 py-2.5 px-4">
+  <div class="edit-only sticky top-[80px] z-30 bg-[#121216]/95 backdrop-blur-md border-b border-white/10 py-2.5 px-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="saveStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
           <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
           <span>جاهز للتعديل</span>
@@ -263,6 +277,10 @@
         <button type="button" onclick="saveAppState(true)" class="px-3 py-1 rounded-lg bg-accent text-black font-extrabold hover:opacity-90 transition flex items-center gap-1">
           <i data-lucide="save" class="w-3.5 h-3.5"></i>
           <span>حفظ الآن</span>
+        </button>
+        <button type="button" onclick="handleAdminLogout()" class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-bold transition flex items-center gap-1">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>تسجيل خروج</span>
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="sectionTogglePills"></div>
@@ -282,20 +300,20 @@
         <span id="heroBadge" data-field="heroBadge">متاحة لاستقبال مشاريع الهويات البصرية الجديدة</span>
       </div>
 
-      <h1 id="heroTitle" data-field="heroTitle" class="text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.2] tracking-tight text-white">
+      <h1 id="heroTitle" data-field="heroTitle" class="block-editable text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.2] tracking-tight text-white">
         نصنع <span class="text-accent">هويات بصرية</span> خالدة تروي قصة علامتك بفخامة
       </h1>
 
-      <p id="heroSubtitle" data-field="heroSubtitle" class="max-w-2xl mx-auto text-base sm:text-xl text-zinc-400 leading-relaxed font-normal">
+      <p id="heroSubtitle" data-field="heroSubtitle" class="block-editable max-w-2xl mx-auto text-base sm:text-xl text-zinc-400 leading-relaxed font-normal">
         مصممة جرافيك وهويات بصرية متخصصة في بناء العلامات التجارية الراقية، تصميم التغليف، وتطوير التوجه الفني الذي يمنح مشروعك حضوراً لا يُنسى.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-3.5 pt-4">
-        <a href="#portfolioSection" class="px-8 py-4 rounded-2xl bg-accent text-black font-extrabold text-sm sm:text-base hover:opacity-95 transition transform hover:-translate-y-0.5 shadow-xl flex items-center gap-2">
+        <a data-edit-link href="#portfolioSection" class="px-8 py-4 rounded-2xl bg-accent text-black font-extrabold text-sm sm:text-base hover:opacity-95 transition transform hover:-translate-y-0.5 shadow-xl flex items-center gap-2">
           <span id="heroPrimaryBtn" data-field="heroPrimaryBtn">استكشف معرض الأعمال</span>
           <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
         </a>
-        <a href="#contactSection" class="px-7 py-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-white font-bold text-sm sm:text-base transition flex items-center gap-2">
+        <a data-edit-link href="#contactSection" class="px-7 py-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-white font-bold text-sm sm:text-base transition flex items-center gap-2">
           <span id="heroSecondaryBtn" data-field="heroSecondaryBtn">احجز استشارة مجانية</span>
           <i data-lucide="sparkles" class="w-4 h-4 text-accent"></i>
         </a>
@@ -307,16 +325,16 @@
 
       <div class="grid grid-cols-3 gap-4 sm:gap-8 max-w-2xl mx-auto pt-12 border-t border-white/10">
         <div>
-          <div id="stat1Num" data-field="stat1Num" class="text-2xl sm:text-4xl font-black text-accent">+85</div>
-          <div id="stat1Label" data-field="stat1Label" class="text-xs sm:text-sm text-zinc-400 mt-1">هوية بصرية مكتملة</div>
+          <div id="stat1Num" data-field="stat1Num" class="block-editable text-2xl sm:text-4xl font-black text-accent">+85</div>
+          <div id="stat1Label" data-field="stat1Label" class="block-editable text-xs sm:text-sm text-zinc-400 mt-1">هوية بصرية مكتملة</div>
         </div>
         <div>
-          <div id="stat2Num" data-field="stat2Num" class="text-2xl sm:text-4xl font-black text-white">+6</div>
-          <div id="stat2Label" data-field="stat2Label" class="text-xs sm:text-sm text-zinc-400 mt-1">سنوات من الخبرة</div>
+          <div id="stat2Num" data-field="stat2Num" class="block-editable text-2xl sm:text-4xl font-black text-white">+6</div>
+          <div id="stat2Label" data-field="stat2Label" class="block-editable text-xs sm:text-sm text-zinc-400 mt-1">سنوات من الخبرة</div>
         </div>
         <div>
-          <div id="stat3Num" data-field="stat3Num" class="text-2xl sm:text-4xl font-black text-accent">100%</div>
-          <div id="stat3Label" data-field="stat3Label" class="text-xs sm:text-sm text-zinc-400 mt-1">رضا العملاء</div>
+          <div id="stat3Num" data-field="stat3Num" class="block-editable text-2xl sm:text-4xl font-black text-accent">100%</div>
+          <div id="stat3Label" data-field="stat3Label" class="block-editable text-xs sm:text-sm text-zinc-400 mt-1">رضا العملاء</div>
         </div>
       </div>
     </div>
@@ -326,10 +344,10 @@
   <section id="portfolioSection" data-section="portfolio" class="reveal py-24 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
       <div>
-        <span class="text-xs uppercase tracking-widest text-accent font-bold block mb-2">معرض الأعمال المختارة</span>
-        <h2 id="portfolioHeading" data-field="portfolioHeading" class="text-3xl sm:text-5xl font-black text-white">أعمال صُممت بشغف وإتقان</h2>
+        <span id="portfolioEyebrow" data-field="portfolioEyebrow" class="text-xs uppercase tracking-widest text-accent font-bold block mb-2">معرض الأعمال المختارة</span>
+        <h2 id="portfolioHeading" data-field="portfolioHeading" class="block-editable text-3xl sm:text-5xl font-black text-white">أعمال صُممت بشغف وإتقان</h2>
       </div>
-      <p id="portfolioSubheading" data-field="portfolioSubheading" class="text-zinc-400 text-sm sm:text-base max-w-md">
+      <p id="portfolioSubheading" data-field="portfolioSubheading" class="block-editable text-zinc-400 text-sm sm:text-base max-w-md">
         مجموعة مختارة من مشاريع بناء الهويات البصرية، تصميم الشعارات، والتغليف الفاخر.
       </p>
     </div>
@@ -356,34 +374,34 @@
   <section id="aboutSection" data-section="about" class="reveal py-24 px-4 sm:px-8 bg-[#0d0d0e] border-y border-white/5">
     <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-7 space-y-6">
-        <span class="text-xs tracking-widest text-accent font-bold uppercase">الفلسفة الإبداعية</span>
-        <h2 id="aboutTitle" data-field="aboutTitle" class="text-3xl sm:text-5xl font-black text-white leading-tight">
+        <span id="aboutEyebrow" data-field="aboutEyebrow" class="text-xs tracking-widest text-accent font-bold uppercase">الفلسفة الإبداعية</span>
+        <h2 id="aboutTitle" data-field="aboutTitle" class="block-editable text-3xl sm:text-5xl font-black text-white leading-tight">
           التصميم ليس مجرد شكل، بل هو <span class="text-accent">الانطباع الأول</span> الذي يدوم
         </h2>
-        <p id="aboutBio" data-field="aboutBio" class="text-zinc-300 text-base sm:text-lg leading-relaxed">
+        <p id="aboutBio" data-field="aboutBio" class="block-editable text-zinc-300 text-base sm:text-lg leading-relaxed">
           أؤمن بأن كل علامة تجارية تمتلك روحاً فريدة تستحق أن تترجم إلى لغة بصرية ساحرة. أعمل عن كثب مع رواد الأعمال والشركات الطموحة لتحويل رؤيتهم إلى هوية بصرية متكاملة تجمع بين البساطة الفاخرة والعمق الاستراتيجي.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
           <div class="p-5 rounded-2xl bg-[#121214] luxury-border">
             <i data-lucide="crown" class="w-6 h-6 text-accent mb-3"></i>
-            <h3 id="service1Title" data-field="service1Title" class="font-bold text-white text-lg mb-1">تصميم الهويات البصرية</h3>
-            <p id="service1Desc" data-field="service1Desc" class="text-xs sm:text-sm text-zinc-400">بناء الشعار، دليل الهوية، الألوان، والخطوط، وكافة تطبيقات العلامة التجارية.</p>
+            <h3 id="service1Title" data-field="service1Title" class="block-editable font-bold text-white text-lg mb-1">تصميم الهويات البصرية</h3>
+            <p id="service1Desc" data-field="service1Desc" class="block-editable text-xs sm:text-sm text-zinc-400">بناء الشعار، دليل الهوية، الألوان، والخطوط، وكافة تطبيقات العلامة التجارية.</p>
           </div>
           <div class="p-5 rounded-2xl bg-[#121214] luxury-border">
             <i data-lucide="package" class="w-6 h-6 text-accent mb-3"></i>
-            <h3 id="service2Title" data-field="service2Title" class="font-bold text-white text-lg mb-1">تصميم التغليف والمنتجات</h3>
-            <p id="service2Desc" data-field="service2Desc" class="text-xs sm:text-sm text-zinc-400">ابتكار عبوات وتغليف يبرز فخامة المنتج ويجذب العميل من النظرة الأولى.</p>
+            <h3 id="service2Title" data-field="service2Title" class="block-editable font-bold text-white text-lg mb-1">تصميم التغليف والمنتجات</h3>
+            <p id="service2Desc" data-field="service2Desc" class="block-editable text-xs sm:text-sm text-zinc-400">ابتكار عبوات وتغليف يبرز فخامة المنتج ويجذب العميل من النظرة الأولى.</p>
           </div>
           <div class="p-5 rounded-2xl bg-[#121214] luxury-border">
             <i data-lucide="layout-grid" class="w-6 h-6 text-accent mb-3"></i>
-            <h3 id="service3Title" data-field="service3Title" class="font-bold text-white text-lg mb-1">التوجه الفني للسوشيال ميديا</h3>
-            <p id="service3Desc" data-field="service3Desc" class="text-xs sm:text-sm text-zinc-400">تصميم قوالب وحملات بصرية متناسقة تعكس رقي العلامة على المنصات الرقمية.</p>
+            <h3 id="service3Title" data-field="service3Title" class="block-editable font-bold text-white text-lg mb-1">التوجه الفني للسوشيال ميديا</h3>
+            <p id="service3Desc" data-field="service3Desc" class="block-editable text-xs sm:text-sm text-zinc-400">تصميم قوالب وحملات بصرية متناسقة تعكس رقي العلامة على المنصات الرقمية.</p>
           </div>
           <div class="p-5 rounded-2xl bg-[#121214] luxury-border">
             <i data-lucide="book-open" class="w-6 h-6 text-accent mb-3"></i>
-            <h3 id="service4Title" data-field="service4Title" class="font-bold text-white text-lg mb-1">المطبوعات والملفات التعريفية</h3>
-            <p id="service4Desc" data-field="service4Desc" class="text-xs sm:text-sm text-zinc-400">تصميم البروفايل التعريفي للشركات والعروض التقديمية الاحترافية.</p>
+            <h3 id="service4Title" data-field="service4Title" class="block-editable font-bold text-white text-lg mb-1">المطبوعات والملفات التعريفية</h3>
+            <p id="service4Desc" data-field="service4Desc" class="block-editable text-xs sm:text-sm text-zinc-400">تصميم البروفايل التعريفي للشركات والعروض التقديمية الاحترافية.</p>
           </div>
         </div>
       </div>
@@ -393,17 +411,17 @@
           <div class="w-14 h-14 rounded-2xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent">
             <i data-lucide="award" class="w-7 h-7"></i>
           </div>
-          <h3 id="aboutCardTitle" data-field="aboutCardTitle" class="text-2xl font-extrabold text-white">لماذا تختار العمل معي؟</h3>
-          <p id="aboutCardText" data-field="aboutCardText" class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+          <h3 id="aboutCardTitle" data-field="aboutCardTitle" class="block-editable text-2xl font-extrabold text-white">لماذا تختار العمل معي؟</h3>
+          <p id="aboutCardText" data-field="aboutCardText" class="block-editable text-zinc-400 text-sm sm:text-base leading-relaxed">
             أحرص في كل مشروع على تقديم تجربة احترافية تبدأ من فهم عميق للسوق المستهدف، مروراً بابتكار مفاهيم أصيلة غير مكررة، وصولاً إلى تسليم ملفات نهائية منظمة وجاهزة للطباعة والنشر بأعلى المعايير العالمية.
           </p>
           <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
             <div>
-              <div id="designerNameSig" data-field="designerNameSig" class="font-bold text-white text-base">المصممة / نُخبة الإبداع</div>
-              <div id="designerRoleSig" data-field="designerRoleSig" class="text-xs text-accent">مديرة فنية ومصممة هويات بصرية</div>
+              <div id="designerNameSig" data-field="designerNameSig" class="block-editable font-bold text-white text-base">المصممة / نُخبة الإبداع</div>
+              <div id="designerRoleSig" data-field="designerRoleSig" class="block-editable text-xs text-accent">مديرة فنية ومصممة هويات بصرية</div>
             </div>
-            <a href="#contactSection" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-accent hover:text-black text-xs font-bold text-white transition shrink-0">
-              تواصل الآن
+            <a data-edit-link href="#contactSection" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-accent hover:text-black text-xs font-bold text-white transition shrink-0">
+              <span id="aboutCtaBtn" data-field="aboutCtaBtn">تواصل الآن</span>
             </a>
           </div>
         </div>
@@ -417,9 +435,9 @@
       <!-- Contact Info & Socials -->
       <div class="lg:col-span-5 space-y-8">
         <div>
-          <span class="text-xs uppercase tracking-widest text-accent font-bold block mb-2">تواصل مباشر</span>
-          <h2 id="contactHeading" data-field="contactHeading" class="text-3xl sm:text-4xl font-black text-white">لنصنع معاً هوية استثنائية لمشروعك</h2>
-          <p id="contactSub" data-field="contactSub" class="text-zinc-400 text-sm sm:text-base mt-3 leading-relaxed">
+          <span id="contactEyebrow" data-field="contactEyebrow" class="text-xs uppercase tracking-widest text-accent font-bold block mb-2">تواصل مباشر</span>
+          <h2 id="contactHeading" data-field="contactHeading" class="block-editable text-3xl sm:text-4xl font-black text-white">لنصنع معاً هوية استثنائية لمشروعك</h2>
+          <p id="contactSub" data-field="contactSub" class="block-editable text-zinc-400 text-sm sm:text-base mt-3 leading-relaxed">
             سواء كنت تطلق علامة تجارية جديدة أو ترغب في تطوير هويتك الحالية، يسعدني الاستماع لتفاصيل مشروعك.
           </p>
         </div>
@@ -427,25 +445,25 @@
         <div class="space-y-4">
           <div class="flex items-center gap-4 p-4 rounded-2xl bg-[#121214] luxury-border">
             <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5"></i></div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="text-xs text-zinc-400">البريد الإلكتروني</div>
-              <div id="contactEmail" data-field="contactEmail" class="text-sm sm:text-base font-bold text-white break-all">hello@luxurybrand.sa</div>
+              <div id="contactEmail" data-field="contactEmail" class="block-editable text-sm sm:text-base font-bold text-white break-all">hello@luxurybrand.sa</div>
             </div>
           </div>
 
           <div class="flex items-center gap-4 p-4 rounded-2xl bg-[#121214] luxury-border">
             <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-5 h-5"></i></div>
-            <div>
+            <div class="flex-1">
               <div class="text-xs text-zinc-400">رقم التواصل / واتساب</div>
-              <div id="contactPhone" data-field="contactPhone" class="text-sm sm:text-base font-bold text-white" dir="ltr">+966 50 000 0000</div>
+              <div id="contactPhone" data-field="contactPhone" class="block-editable text-sm sm:text-base font-bold text-white" dir="ltr">+966 50 000 0000</div>
             </div>
           </div>
 
           <div class="flex items-center gap-4 p-4 rounded-2xl bg-[#121214] luxury-border">
             <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
-            <div>
+            <div class="flex-1">
               <div class="text-xs text-zinc-400">الموقع</div>
-              <div id="contactLocation" data-field="contactLocation" class="text-sm sm:text-base font-bold text-white">المملكة العربية السعودية</div>
+              <div id="contactLocation" data-field="contactLocation" class="block-editable text-sm sm:text-base font-bold text-white">المملكة العربية السعودية</div>
             </div>
           </div>
         </div>
@@ -461,11 +479,11 @@
         </div>
       </div>
 
-      <!-- Quick Inquiry Form (No Estimated Budget Field as agreed) -->
+      <!-- Quick Inquiry Form (No Estimated Budget Field) -->
       <div class="lg:col-span-7">
         <div class="p-6 sm:p-10 rounded-3xl bg-[#121214] border border-white/10 shadow-2xl">
-          <h3 id="formTitle" data-field="formTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-2">طلب عرض سعر أو استشارة</h3>
-          <p id="formSubtitle" data-field="formSubtitle" class="text-xs sm:text-sm text-zinc-400 mb-6">املأ البيانات التالية وسيتم تحويل طلبك مباشرة للتواصل السريع.</p>
+          <h3 id="formTitle" data-field="formTitle" class="block-editable text-xl sm:text-2xl font-extrabold text-white mb-2">طلب عرض سعر أو استشارة</h3>
+          <p id="formSubtitle" data-field="formSubtitle" class="block-editable text-xs sm:text-sm text-zinc-400 mb-6">املأ البيانات التالية وسيتم تحويل طلبك مباشرة للتواصل السريع.</p>
 
           <form id="inquiryForm" onsubmit="handleInquirySubmit(event)" class="space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -505,20 +523,14 @@
     </div>
   </section>
 
-  <!-- ================= FOOTER (WITH DISCREET ADMIN ENTRY) ================= -->
+  <!-- ================= CLEAN VISITOR FOOTER (NO ADMIN BUTTON!) ================= -->
   <footer class="py-10 px-4 sm:px-8 border-t border-white/5 text-xs sm:text-sm text-zinc-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p id="footerCopy" data-field="footerCopy">© جميع الحقوق محفوظة — معرض الأعمال الشخصي لتصميم الهويات البصرية.</p>
-      <div class="flex items-center gap-5">
-        <a href="#heroSection" class="text-zinc-400 hover:text-accent transition flex items-center gap-1">
-          <span>العودة للأعلى</span>
-          <i data-lucide="arrow-up" class="w-4 h-4"></i>
-        </a>
-        <button onclick="handleModeToggleClick()" title="دخول إدارة المعرض" class="text-zinc-600 hover:text-zinc-300 transition flex items-center gap-1 text-[11px]">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>الإدارة</span>
-        </button>
-      </div>
+      <p id="footerCopy" data-field="footerCopy" class="block-editable">© جميع الحقوق محفوظة — معرض الأعمال الشخصي لتصميم الهويات البصرية.</p>
+      <a href="#heroSection" class="text-zinc-400 hover:text-accent transition flex items-center gap-1">
+        <span>العودة للأعلى</span>
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+      </a>
     </div>
   </footer>
 
@@ -531,12 +543,16 @@
     <span class="font-bold text-sm text-white pl-1">تواصل معي</span>
   </a>
 
-  <!-- ================= FLOATING MODE TOGGLE (HIDDEN FOR REGULAR VISITORS WHEN CLOUD IS ACTIVE) ================= -->
+  <!-- ================= FLOATING MODE TOGGLE (ONLY VISIBLE TO LOGGED-IN ADMIN) ================= -->
   <div id="cmsFloatingControls" class="fixed bottom-6 left-6 z-50 hidden items-center gap-2">
     <button id="modeToggleBtn" onclick="handleModeToggleClick()"
             class="flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-accent text-black font-extrabold text-xs sm:text-sm shadow-2xl hover:opacity-95 transition transform hover:scale-105">
       <i id="modeToggleIcon" data-lucide="pencil" class="w-4 h-4"></i>
       <span id="modeToggleText">وضع التحرير</span>
+    </button>
+    <button id="quickLogoutBtn" onclick="handleAdminLogout()" title="تسجيل خروج نهائي (لإخفاء زر التحرير تماماً)"
+            class="hidden p-3.5 rounded-full bg-[#151518]/95 hover:bg-red-600 border border-white/15 text-zinc-300 hover:text-white shadow-2xl transition">
+      <i data-lucide="log-out" class="w-4 h-4"></i>
     </button>
   </div>
 
@@ -606,7 +622,7 @@
     </div>
   </div>
 
-  <!-- ================= ENHANCED LIGHTBOX WITH NAVIGATION ================= -->
+  <!-- ================= ENHANCED LIGHTBOX ================= -->
   <div id="lightboxModal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/95 backdrop-blur-md">
     <button onclick="closeLightbox()" class="fixed top-5 left-5 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white z-10">
       <i data-lucide="x" class="w-6 h-6"></i>
@@ -682,7 +698,7 @@
           <img id="editCoverPreview" src="" alt="" class="h-36 rounded-xl object-cover hidden border border-white/10" />
         </div>
 
-        <!-- Gallery Images Manager (Multi-Upload + URL + Reorder) -->
+        <!-- Gallery Images Manager -->
         <div class="p-4 rounded-2xl bg-[#09090a] border border-white/10 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -711,7 +727,7 @@
     </div>
   </div>
 
-  <!-- ================= SOCIAL LINKS MODAL (ADD, EDIT, REMOVE) ================= -->
+  <!-- ================= SOCIAL LINKS MODAL ================= -->
   <div id="socialModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
     <div class="w-full max-w-lg rounded-3xl bg-[#121215] border border-white/15 p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -755,7 +771,6 @@
     </div>
 
     <div class="p-6 overflow-y-auto space-y-6 flex-1 text-sm">
-      <!-- Cloud Status Info -->
       <div id="cloudModeBanner" class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-zinc-300 leading-relaxed"></div>
 
       <!-- Font Selector -->
@@ -825,7 +840,7 @@
       <!-- Admin Logout -->
       <div class="pt-4 border-t border-white/10">
         <button type="button" onclick="handleAdminLogout()" class="w-full py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 font-bold text-xs flex items-center justify-center gap-2 transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i><span>تسجيل الخروج والعودة لوضع الزائر</span>
+          <i data-lucide="log-out" class="w-4 h-4"></i><span>تسجيل الخروج النهائي (إخفاء زر التحرير)</span>
         </button>
       </div>
     </div>
@@ -834,17 +849,17 @@
   <!-- ================= APPLICATION JAVASCRIPT ================= -->
   <script>
     // =========================================================================
-    // 1. إعدادات الربط السحابي (Supabase) — ضع مفاتيح مشروعك هنا
+    // 1. إعدادات الربط السحابي (Supabase) — الصق مفتاحيك هنا من ملفك السابق
     // =========================================================================
-    const SUPABASE_URL = 'https://zppfhtdvootdzhwfsdws.supabase.co';
+     const SUPABASE_URL = 'https://zppfhtdvootdzhwfsdws.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_da_EfRKINaQJ9mXfw6Qr8A_dNPZK1Kt';
     const STORAGE_BUCKET = 'portfolio-assets';
 
     const isCloudConfigured = (
       SUPABASE_URL &&
       SUPABASE_ANON_KEY &&
-      SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
-      SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY'
+      SUPABASE_URL !== 'https://zppfhtdvootdzhwfsdws.supabase.co'' &&
+      SUPABASE_ANON_KEY !== 'sb_publishable_da_EfRKINaQJ9mXfw6Qr8A_dNPZK1Kt'
     );
 
     const supabaseClient = isCloudConfigured
@@ -873,6 +888,11 @@
       fields: {
         brandName: "استوديو نُخبة الهوية",
         brandTagline: "تصميم الهويات البصرية الفاخرة",
+        navHero: "الرئيسية",
+        navPortfolio: "معرض الأعمال",
+        navAbout: "عن المصممة",
+        navContact: "تواصل معنا",
+        navCta: "ابدأ مشروعك",
         heroBadge: "متاحة لاستقبال مشاريع الهويات البصرية الجديدة",
         heroTitle: "نصنع <span class=\"text-accent\">هويات بصرية</span> خالدة تروي قصة علامتك بفخامة",
         heroSubtitle: "مصممة جرافيك وهويات بصرية متخصصة في بناء العلامات التجارية الراقية، تصميم التغليف، وتطوير التوجه الفني الذي يمنح مشروعك حضوراً لا يُنسى.",
@@ -881,8 +901,10 @@
         stat1Num: "+85", stat1Label: "هوية بصرية مكتملة",
         stat2Num: "+6", stat2Label: "سنوات من الخبرة",
         stat3Num: "100%", stat3Label: "رضا العملاء",
+        portfolioEyebrow: "معرض الأعمال المختارة",
         portfolioHeading: "أعمال صُممت بشغف وإتقان",
         portfolioSubheading: "مجموعة مختارة من مشاريع بناء الهويات البصرية، تصميم الشعارات، والتغليف الفاخر.",
+        aboutEyebrow: "الفلسفة الإبداعية",
         aboutTitle: "التصميم ليس مجرد شكل، بل هو <span class=\"text-accent\">الانطباع الأول</span> الذي يدوم",
         aboutBio: "أؤمن بأن كل علامة تجارية تمتلك روحاً فريدة تستحق أن تترجم إلى لغة بصرية ساحرة. أعمل عن كثب مع رواد الأعمال والشركات الطموحة لتحويل رؤيتهم إلى هوية بصرية متكاملة تجمع بين البساطة الفاخرة والعمق الاستراتيجي.",
         service1Title: "تصميم الهويات البصرية", service1Desc: "بناء الشعار، دليل الهوية، الألوان، والخطوط، وكافة تطبيقات العلامة التجارية.",
@@ -893,6 +915,8 @@
         aboutCardText: "أحرص في كل مشروع على تقديم تجربة احترافية تبدأ من فهم عميق للسوق المستهدف، مروراً بابتكار مفاهيم أصيلة غير مكررة، وصولاً إلى تسليم ملفات نهائية منظمة وجاهزة للطباعة والنشر بأعلى المعايير العالمية.",
         designerNameSig: "المصممة / نُخبة الإبداع",
         designerRoleSig: "مديرة فنية ومصممة هويات بصرية",
+        aboutCtaBtn: "تواصل الآن",
+        contactEyebrow: "تواصل مباشر",
         contactHeading: "لنصنع معاً هوية استثنائية لمشروعك",
         contactSub: "سواء كنت تطلق علامة تجارية جديدة أو ترغب في تطوير هويتك الحالية، يسعدني الاستماع لتفاصيل مشروعك.",
         contactEmail: "hello@luxurybrand.sa",
@@ -959,11 +983,19 @@
     let savedRange = null;
     let lightboxImages = [];
     let lightboxIndex = 0;
+    let logoTapCount = 0;
+    let logoTapTimer = null;
 
     // =========================================================================
-    // 3. أدوات مساعدة (Utils)
+    // 3. أدوات مساعدة
     // =========================================================================
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function stripHtml(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return div.textContent.trim();
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1023,7 +1055,7 @@
     }
 
     // =========================================================================
-    // 4. التحميل والحفظ (Supabase + LocalStorage Fallback + Debounce)
+    // 4. التحميل والحفظ (Supabase + LocalStorage Fallback)
     // =========================================================================
     function mergeWithDefaults(incoming) {
       if (!incoming || typeof incoming !== 'object') return deepClone(defaultState);
@@ -1052,9 +1084,17 @@
             loadLocalFallback();
           }
 
-          // Check if designer is already logged in
           const { data: sessionData } = await supabaseClient.auth.getSession();
           isAdminSession = Boolean(sessionData && sessionData.session);
+
+          supabaseClient.auth.onAuthStateChange((_event, session) => {
+            isAdminSession = Boolean(session);
+            if (!isAdminSession && isEditMode) {
+              setEditMode(false);
+            } else {
+              updateAdminControlsVisibility();
+            }
+          });
         } catch (e) {
           console.warn("Cloud load fallback:", e);
           loadLocalFallback();
@@ -1066,7 +1106,6 @@
       initAppUI();
       hidePreloader();
 
-      // Auto-open admin login if URL ends with #admin
       if (window.location.hash === '#admin') {
         handleModeToggleClick();
       }
@@ -1127,7 +1166,7 @@
       } catch (e) {
         console.error("Cloud sync failed:", e);
         setSaveStatus('error', 'فشل الحفظ السحابي');
-        showToast('تعذر الحفظ السحابي: تأكد من تسجيل الدخول وتنفيذ كود SQL.', 'error');
+        showToast('تعذر الحفظ السحابي: تأكد من تسجيل الدخول.', 'error');
       }
     }
 
@@ -1138,6 +1177,7 @@
       updateAdminControlsVisibility();
       applyThemeSettings();
       renderFields();
+      syncMobileNavLabels();
       renderSectionVisibility();
       renderCategories();
       renderProjects();
@@ -1150,9 +1190,9 @@
 
     function updateAdminControlsVisibility() {
       const floatingCtrl = document.getElementById('cmsFloatingControls');
-      // Show floating toggle ONLY if:
-      // 1) Testing locally before Supabase is linked, OR
-      // 2) Designer is authenticated via Supabase Auth
+      const quickLogoutBtn = document.getElementById('quickLogoutBtn');
+
+      // يظهر الزر العائم فقط للمصممة المسجّلة دخولها (أو في الوضع التجريبي قبل ربط السحابة)
       if (!isCloudConfigured || isAdminSession || isEditMode) {
         floatingCtrl.classList.remove('hidden');
         floatingCtrl.classList.add('flex');
@@ -1160,15 +1200,21 @@
         floatingCtrl.classList.add('hidden');
         floatingCtrl.classList.remove('flex');
       }
+
+      if (isCloudConfigured && isAdminSession) {
+        quickLogoutBtn.classList.remove('hidden');
+      } else {
+        quickLogoutBtn.classList.add('hidden');
+      }
     }
 
     function updateCloudBanner() {
       const banner = document.getElementById('cloudModeBanner');
       if (!banner) return;
       if (isCloudConfigured) {
-        banner.innerHTML = `<span class="text-emerald-400 font-bold block mb-1">● الربط السحابي (Supabase) نشط</span>جميع التعديلات والصور تُحفظ مباشرة في السحابة وتظهر لجميع الزوار فوراً.`;
+        banner.innerHTML = `<span class="text-emerald-400 font-bold block mb-1">● الربط السحابي (Supabase) نشط</span>جميع التعديلات والصور تُحفظ مباشرة في السحابة وتظهر لجميع الزوار فوراً.<span class="block mt-2 text-zinc-400">للدخول السري لاحقاً: أضف <code class="text-accent" dir="ltr">#admin</code> للرابط أو اضغط 5 ضغطات سريعة على أيقونة النجمة أعلى اليمين.</span>`;
       } else {
-        banner.innerHTML = `<span class="text-amber-300 font-bold block mb-1">● وضع التجربة المحلي (قبل ربط Supabase)</span>التعديلات حالياً تُحفظ على هذا الجهاز فقط. لظهورها للجميع، ضع مفاتيح Supabase في أعلى الكود.`;
+        banner.innerHTML = `<span class="text-amber-300 font-bold block mb-1">● وضع التجربة المحلي (قبل ربط Supabase)</span>التعديلات حالياً تُحفظ على هذا الجهاز فقط. الصق مفاتيح Supabase في الكود لتفعيل الحفظ السحابي وإخفاء زر التحرير عن الزوار.`;
       }
     }
 
@@ -1202,10 +1248,7 @@
         cvBtn.classList.remove('inline-flex');
       }
 
-      // Sync Page Title with Brand Name
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = state.fields.brandName || 'المعرض الشخصي';
-      const plainBrand = tempDiv.textContent.trim();
+      const plainBrand = stripHtml(state.fields.brandName) || 'المعرض الشخصي';
       document.title = `${plainBrand} | تصميم الهويات البصرية والجرافيك`;
     }
 
@@ -1215,13 +1258,29 @@
     function updateCvUrl(url) { state.settings.cvUrl = url; applyThemeSettings(); scheduleSave(); }
 
     // =========================================================================
-    // 6. التحرير المباشر للنصوص + شريط الأدوات (Rich Text)
+    // 6. التحرير المباشر للنصوص + مزامنة القوائم + شريط التنسيق
     // =========================================================================
     function renderFields() {
       document.querySelectorAll('[data-field]').forEach(el => {
         const key = el.getAttribute('data-field');
         if (state.fields[key] !== undefined && document.activeElement !== el) {
           el.innerHTML = state.fields[key];
+        }
+      });
+    }
+
+    function syncMobileNavLabels() {
+      const pairs = [
+        ['mobileNavHero', 'navHero'],
+        ['mobileNavPortfolio', 'navPortfolio'],
+        ['mobileNavAbout', 'navAbout'],
+        ['mobileNavContact', 'navContact'],
+        ['mobileNavCta', 'navCta']
+      ];
+      pairs.forEach(([mobileId, fieldKey]) => {
+        const el = document.getElementById(mobileId);
+        if (el && state.fields[fieldKey]) {
+          el.textContent = stripHtml(state.fields[fieldKey]);
         }
       });
     }
@@ -1236,6 +1295,11 @@
           const key = el.getAttribute('data-field');
           state.fields[key] = el.innerHTML;
           if (key === 'brandName') applyThemeSettings();
+          if (['navHero', 'navPortfolio', 'navAbout', 'navContact', 'navCta'].includes(key)) {
+            syncMobileNavLabels();
+            renderSectionVisibility();
+            lucide.createIcons();
+          }
           scheduleSave();
         });
         el.addEventListener('focus', () => {
@@ -1289,14 +1353,37 @@
     function syncActiveEditable() {
       const active = document.activeElement;
       if (active && active.hasAttribute('data-field')) {
-        state.fields[active.getAttribute('data-field')] = active.innerHTML;
+        const key = active.getAttribute('data-field');
+        state.fields[key] = active.innerHTML;
+        if (['navHero', 'navPortfolio', 'navAbout', 'navContact', 'navCta'].includes(key)) {
+          syncMobileNavLabels();
+        }
         scheduleSave();
       }
     }
 
     // =========================================================================
-    // 7. المصادقة والتبديل بين وضع التحرير ووضع الزائر
+    // 7. الدخول السري والمصادقة والتبديل بين وضع التحرير ووضع الزائر
     // =========================================================================
+    function handleLogoSecretTap() {
+      // في الوضع العادي: ضغطة واحدة تصعد للأعلى، و5 ضغطات متتالية سريعة تفتح لوحة تسجيل الدخول
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        handleModeToggleClick();
+        return;
+      }
+
+      logoTapTimer = setTimeout(() => {
+        if (logoTapCount === 1 && !isEditMode) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        logoTapCount = 0;
+      }, 450);
+    }
+
     async function handleModeToggleClick() {
       if (isEditMode) {
         setEditMode(false);
@@ -1329,6 +1416,9 @@
       const modal = document.getElementById('authModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      if (window.location.hash === '#admin') {
+        history.replaceState(null, '', window.location.pathname);
+      }
     }
 
     async function handleAdminLogin(e) {
@@ -1370,12 +1460,30 @@
       if (window.location.hash === '#admin') {
         history.replaceState(null, '', window.location.pathname);
       }
-      showToast('تم تسجيل الخروج والعودة لوضع الزائر.', 'info');
+      showToast('تم تسجيل الخروج — الموقع الآن بوضع الزائر النقي 100%.', 'info');
+    }
+
+    function toggleEditableLinks(editing) {
+      // تعطيل href مؤقتاً أثناء التحرير حتى تعمل الكتابة وتحديد النص داخل الروابط بسلاسة تامة
+      document.querySelectorAll('a[data-edit-link]').forEach(link => {
+        if (editing) {
+          if (link.hasAttribute('href')) {
+            link.setAttribute('data-href', link.getAttribute('href'));
+            link.removeAttribute('href');
+          }
+        } else {
+          if (link.hasAttribute('data-href')) {
+            link.setAttribute('href', link.getAttribute('data-href'));
+          }
+        }
+      });
     }
 
     function setEditMode(val) {
       isEditMode = val;
       document.body.classList.toggle('edit-mode', isEditMode);
+      toggleEditableLinks(isEditMode);
+
       document.querySelectorAll('[data-field]').forEach(el => {
         el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
       });
@@ -1402,7 +1510,7 @@
     }
 
     // =========================================================================
-    // 8. ضغط الصور الذكي + الرفع السحابي الآمن (ASCII Filenames + Multi-upload)
+    // 8. ضغط الصور الذكي + الرفع السحابي الآمن
     // =========================================================================
     function compressImageToBlob(file, maxWidth = 1920, quality = 0.88) {
       return new Promise((resolve, reject) => {
@@ -1431,7 +1539,6 @@
                 quality
               );
             } else {
-              // Smaller JPEG for localStorage fallback so browser quota doesn't fill quickly
               const fallbackDataUrl = canvas.toDataURL('image/jpeg', 0.78);
               resolve({ blob: null, dataUrl: fallbackDataUrl, ext: 'jpg', mime: 'image/jpeg' });
             }
@@ -1444,12 +1551,8 @@
 
     async function uploadSingleFile(file, prefix = 'asset', maxWidth = 1920) {
       const processed = await compressImageToBlob(file, maxWidth, 0.88);
+      if (!supabaseClient) return processed.dataUrl;
 
-      if (!supabaseClient) {
-        return processed.dataUrl;
-      }
-
-      // Safe ASCII filename (prevents Supabase "Invalid key" error with Arabic names)
       const safeName = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${processed.ext}`;
       const { error } = await supabaseClient.storage
         .from(STORAGE_BUCKET)
@@ -1459,10 +1562,7 @@
           upsert: false
         });
 
-      if (error) {
-        throw new Error(error.message);
-      }
-
+      if (error) throw new Error(error.message);
       const { data: pubData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(safeName);
       return pubData.publicUrl;
     }
@@ -1522,7 +1622,12 @@
     // 9. الأقسام والتصنيفات
     // =========================================================================
     function renderSectionVisibility() {
-      const labels = { hero: 'الرئيسية', portfolio: 'الأعمال', about: 'عن المصممة', contact: 'التواصل' };
+      const labels = {
+        hero: stripHtml(state.fields.navHero) || 'الرئيسية',
+        portfolio: stripHtml(state.fields.navPortfolio) || 'الأعمال',
+        about: stripHtml(state.fields.navAbout) || 'عن المصممة',
+        contact: stripHtml(state.fields.navContact) || 'التواصل'
+      };
       const container = document.getElementById('sectionTogglePills');
       container.innerHTML = '';
 
@@ -1537,7 +1642,7 @@
             ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
             : 'bg-red-500/15 border-red-500/35 text-red-300'
         }`;
-        btn.innerHTML = `<i data-lucide="${visible ? 'eye' : 'eye-off'}" class="w-3 h-3"></i><span>${labels[secKey]}</span>`;
+        btn.innerHTML = `<i data-lucide="${visible ? 'eye' : 'eye-off'}" class="w-3 h-3"></i><span>${escapeHtml(labels[secKey])}</span>`;
         btn.onclick = () => {
           state.sectionsVisibility[secKey] = !visible;
           renderSectionVisibility();
@@ -1600,7 +1705,7 @@
     }
 
     // =========================================================================
-    // 10. إدارة المشاريع + الترتيب + العارض + Lightbox
+    // 10. إدارة المشاريع + العارض + Lightbox
     // =========================================================================
     function renderProjects() {
       const grid = document.getElementById('projectsGrid');
@@ -1723,7 +1828,6 @@
       modal.classList.remove('flex');
     }
 
-    // Enhanced Lightbox
     function openLightbox(images, index = 0) {
       lightboxImages = Array.isArray(images) ? images : [images];
       lightboxIndex = index;
@@ -1754,7 +1858,6 @@
       lb.classList.remove('flex');
     }
 
-    // Project Add/Edit Modal
     function syncCoverPreview(url) {
       const preview = document.getElementById('editCoverPreview');
       if (url && url.trim()) {
@@ -1879,7 +1982,7 @@
     }
 
     // =========================================================================
-    // 11. منصات التواصل (إضافة + تعديل + حذف)
+    // 11. منصات التواصل
     // =========================================================================
     function renderSocials() {
       const container = document.getElementById('socialLinksContainer');
@@ -2047,33 +2150,34 @@
     }
 
     // =========================================================================
-    // 13. الحركات واختصارات لوحة المفاتيح
+    // 13. الحركات واختصارات لوحة المفاتيح ورابط #admin
     // =========================================================================
     function setupScrollReveal() {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
+          if (entry.isIntersecting) entry.target.classList.add('visible');
         });
       }, { threshold: 0.08 });
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     }
 
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#admin') {
+        handleModeToggleClick();
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
-      // Ctrl + Shift + E -> Toggle Admin / Edit Mode
       if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) {
         e.preventDefault();
         handleModeToggleClick();
       }
-      // Escape closes open modals
       if (e.key === 'Escape') {
         closeLightbox();
         closeProjectViewer();
         closeAuthModal();
         toggleMobileMenu(false);
       }
-      // Lightbox keyboard arrows
       const lbOpen = !document.getElementById('lightboxModal').classList.contains('hidden');
       if (lbOpen) {
         if (e.key === 'ArrowRight') navigateLightbox(-1);
